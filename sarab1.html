@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اكتشف الاسم - موقع تفاعلي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* الأساسيات */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --accent: #ff4b7d;
+            --light: #ffffff;
+            --dark: #1a1a2e;
+            --gold: #ffd700;
+            --silver: #c0c0c0;
+            --transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark) 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--light);
+            overflow-x: hidden;
+            padding: 20px;
+            position: relative;
+        }
+        
+        /* الجسيمات الخلفية */
+        .particles-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(106, 17, 203, 0.5);
+            animation: float 15s infinite linear;
+        }
+        
+        /* التأثيرات البصرية */
+        .glow {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(106, 17, 203, 0.4) 0%, rgba(37, 117, 252, 0.2) 40%, transparent 70%);
+            filter: blur(40px);
+            z-index: -1;
+            animation: glowMove 20s infinite alternate ease-in-out;
+        }
+        
+        .glow-1 {
+            top: 10%;
+            left: 10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 75, 125, 0.3) 0%, rgba(255, 215, 0, 0.2) 40%, transparent 70%);
+            animation-delay: -5s;
+        }
+        
+        .glow-2 {
+            bottom: 5%;
+            right: 15%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(37, 117, 252, 0.3) 0%, rgba(106, 17, 203, 0.2) 40%, transparent 70%);
+            animation-delay: -10s;
+        }
+        
+        /* الحاوية الرئيسية */
+        .container {
+            text-align: center;
+            max-width: 1000px;
+            width: 100%;
+            z-index: 10;
+            position: relative;
+        }
+        
+        /* العنوان */
+        .title {
+            font-size: 3.5rem;
+            margin-bottom: 40px;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            animation: titleEntrance 1.5s ease-out;
+            background: linear-gradient(45deg, var(--gold), var(--silver), var(--light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            animation: linePulse 2s infinite;
+        }
+        
+        /* زر القنبلة */
+        .bomb-container {
+            position: relative;
+            margin: 50px auto;
+            width: 200px;
+            height: 200px;
+            perspective: 1000px;
+        }
+        
+        .bomb-btn {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, #555, #222);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--light);
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 
+                0 0 0 10px rgba(255, 75, 125, 0.2),
+                0 0 0 20px rgba(106, 17, 203, 0.1),
+                0 15px 30px rgba(0, 0, 0, 0.4),
+                inset 0 -10px 20px rgba(0, 0, 0, 0.5),
+                inset 0 10px 20px rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            animation: bombFloat 4s infinite ease-in-out;
+        }
+        
+        .bomb-btn::before {
+            content: '';
+            position: absolute;
+            top: 15%;
+            width: 20px;
+            height: 30px;
+            background: #333;
+            border-radius: 5px;
+        }
+        
+        .bomb-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 10%;
+            width: 70%;
+            height: 10px;
+            background: #111;
+            border-radius: 5px;
+        }
+        
+        .bomb-btn:hover {
+            transform: scale(1.1) rotateY(10deg);
+            box-shadow: 
+                0 0 0 15px rgba(255, 75, 125, 0.3),
+                0 0 0 30px rgba(106, 17, 203, 0.15),
+                0 20px 40px rgba(0, 0, 0, 0.5),
+                inset 0 -10px 20px rgba(0, 0, 0, 0.5),
+                inset 0 10px 20px rgba(255, 255, 255, 0.2);
+            animation-play-state: paused;
+        }
+        
+        .bomb-btn:active {
+            transform: scale(0.95);
+            box-shadow: 
+                0 0 0 5px rgba(255, 75, 125, 0.4),
+                0 0 0 15px rgba(106, 17, 203, 0.2),
+                0 5px 10px rgba(0, 0, 0, 0.4),
+                inset 0 -5px 10px rgba(0, 0, 0, 0.5),
+                inset 0 5px 10px rgba(255, 255, 255, 0.1);
+        }
+        
+        .bomb-spark {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: var(--gold);
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 10px 2px var(--gold);
+        }
+        
+        /* النتيجة */
+        .result {
+            margin-top: 60px;
+            display: none;
+            animation: resultEntrance 1.5s ease-out forwards;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        
+        .name-container {
+            position: relative;
+            margin-bottom: 40px;
+        }
+        
+        .name {
+            font-size: 5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(45deg, var(--gold), var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            display: inline-block;
+            animation: nameGlow 3s infinite alternate;
+        }
+        
+        .name::before, .name::after {
+            content: '✧';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gold);
+            font-size: 2rem;
+            animation: spin 5s infinite linear;
+        }
+        
+        .name::before {
+            left: -50px;
+        }
+        
+        .name::after {
+            right: -50px;
+        }
+        
+        /* القلب ثلاثي الأبعاد */
+        .heart-container {
+            perspective: 1000px;
+            margin: 40px auto;
+            width: 250px;
+            height: 250px;
+            position: relative;
+        }
+        
+        .heart-3d {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: heartbeat 1.5s infinite, heartRotate 15s infinite linear;
+        }
+        
+        .heart-3d::before,
+        .heart-3d::after {
+            content: "";
+            position: absolute;
+            width: 125px;
+            height: 200px;
+            background: linear-gradient(45deg, var(--accent), #ff2e63);
+            border-radius: 125px 125px 0 0;
+            transform-origin: bottom;
+            box-shadow: 
+                0 0 20px rgba(255, 75, 125, 0.7),
+                inset 0 -10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .heart-3d::before {
+            left: 62.5px;
+            transform: rotate(-45deg);
+        }
+        
+        .heart-3d::after {
+            left: 62.5px;
+            transform: rotate(45deg);
+        }
+        
+        .heart-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 75, 125, 0.4) 0%, transparent 70%);
+            filter: blur(20px);
+            animation: heartPulse 2s infinite alternate;
+            z-index: -1;
+        }
+        
+        /* تعريف الاسم */
+        .definition {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 40px;
+            margin-top: 40px;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            animation: definitionEntrance 1s ease-out 0.5s forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .definition::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent), var(--secondary));
+        }
+        
+        .definition h2 {
+            margin-bottom: 25px;
+            color: var(--gold);
+            font-size: 2.2rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .definition h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+        
+        .definition p {
+            line-height: 1.8;
+            font-size: 1.3rem;
+            text-align: justify;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        /* التأثيرات الخاصة */
+        .confetti {
+            position: fixed;
+            width: 15px;
+            height: 15px;
+            background: var(--accent);
+            opacity: 0;
+            z-index: 100;
+        }
+        
+        .firework {
+            position: fixed;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px currentColor;
+            z-index: 100;
+            opacity: 0;
+        }
+        
+        /* الأنيميشن */
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+        
+        @keyframes glowMove {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 50px) scale(1.2); }
+        }
+        
+        @keyframes titleEntrance {
+            0% { transform: translateY(-50px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes linePulse {
+            0% { opacity: 0; width: 0; }
+            50% { opacity: 1; width: 100%; }
+            100% { opacity: 0; width: 0; }
+        }
+        
+        @keyframes bombFloat {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        
+        @keyframes resultEntrance {
+            0% { opacity: 0; transform: translateY(50px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes nameGlow {
+            0% { text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+            100% { text-shadow: 0 0 30px rgba(255, 75, 125, 0.8), 0 0 40px rgba(37, 117, 252, 0.6); }
+        }
+        
+        @keyframes spin {
+            0% { transform: translateY(-50%) rotate(0deg); }
+            100% { transform: translateY(-50%) rotate(360deg); }
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            5% { transform: scale(1.1); }
+            10% { transform: scale(1); }
+            15% { transform: scale(1.15); }
+            20% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes heartRotate {
+            0% { transform: rotateY(0) rotateX(10deg); }
+            100% { transform: rotateY(360deg) rotateX(10deg); }
+        }
+        
+        @keyframes heartPulse {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.2); opacity: 0.8; }
+        }
+        
+        @keyframes definitionEntrance {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* التجاوب مع الشاشات المختلفة */
+        @media (max-width: 768px) {
+            .title { font-size: 2.5rem; }
+            .bomb-container { width: 150px; height: 150px; }
+            .name { font-size: 3.5rem; }
+            .heart-container { width: 200px; height: 200px; }
+            .definition { padding: 25px; }
+            .definition p { font-size: 1.1rem; }
+        }
+        
+        @media (max-width: 480px) {
+            .title { font-size: 2rem; }
+            .name { font-size: 2.8rem; }
+            .heart-container { width: 150px; height: 150px; }
+            .definition h2 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- التأثيرات البصرية الخلفية -->
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="particles-background" id="particlesBg"></div>
+    
+    <!-- الحاوية الرئيسية -->
+    <div class="container">
+        <h1 class="title">اكتشف الاسم المخفي</h1>
+        
+        <!-- زر القنبلة -->
+        <div class="bomb-container">
+            <div class="bomb-btn" id="bombButton">
+                اضغط هنا
+            </div>
+        </div>
+        
+        <!-- النتيجة -->
+        <div class="result" id="result">
+            <div class="name-container">
+                <div class="name">سارة</div>
+            </div>
+            
+            <!-- القلب ثلاثي الأبعاد -->
+            <div class="heart-container">
+                <div class="heart-glow"></div>
+                <div class="heart-3d"></div>
+            </div/p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- تأثيرات إضافية -->
+    <div id="confettiContainer"></div>
+    <div id="fireworksContainer"></div>
+
+    <script>
+        // إنشاء الجسيمات الخلفية
+        function createBackgroundParticles() {
+            const container = document.getElementById('particlesBg');
+            const colors = ['rgba(106, 17, 203, 0.3)', 'rgba(37, 117, 252, 0.3)', 'rgba(255, 75, 125, 0.3)', 'rgba(255, 215, 0, 0.3)'];
+            
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.random() * 30 + 10;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                particle.style.left = `${Math.random() * 100}vw`;
+                particle.style.top = `${Math.random() * 100}vh`;
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.animationDuration = `${Math.random() * 20 + 10}s`;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                
+                container.appendChild(particle);
+            }
+        }
+        
+        // إنشاء شرارات للزر
+        function createSparks() {
+            const bombBtn = document.getElementById('bombButton');
+            const rect = bombBtn.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            for (let i = 0; i < 12; i++) {
+                const spark = document.createElement('div');
+                spark.classList.add('bomb-spark');
+                
+                const angle = (i / 12) * Math.PI * 2;
+                const distance = 120;
+                const targetX = centerX + Math.cos(angle) * distance;
+                const targetY = centerY + Math.sin(angle) * distance;
+                
+                spark.style.left = `${centerX}px`;
+                spark.style.top = `${centerY}px`;
+                
+                document.body.appendChild(spark);
+                
+                // تحريك الشرارة
+                spark.animate([
+                    { 
+                        transform: 'translate(0, 0) scale(1)',
+                        opacity: 1
+                    },
+                    { 
+                        transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: 800,
+                    easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
+                    fill: 'forwards'
+                });
+                
+                // إزالة الشرارة بعد انتهاء الحركة
+                setTimeout(() => {
+                    spark.remove();
+                }, 800);
+            }
+        }
+        
+        // إنشاء الألعاب النارية
+        function createFireworks() {
+            const container = document.getElementById('fireworksContainer');
+            const colors = ['#ff4b7d', '#6a11cb', '#2575fc', '#ffd700', '#ffffff'];
+            
+            for (let i = 0; i < 15; i++) {
+                const firework = document.createElement('div');
+                firework.classList.add('firework');
+                
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                firework.style.background = color;
+                firework.style.color = color;
+                
+                // وضع عشوائي للألعاب النارية
+                const startX = Math.random() * window.innerWidth;
+                const startY = window.innerHeight + 20;
+                
+                firework.style.left = `${startX}px`;
+                firework.style.top = `${startY}px`;
+                
+                container.appendChild(firework);
+                
+                // ارتفاع الألعاب النارية
+                const targetY = Math.random() * window.innerHeight * 0.6;
+                const riseDuration = 800 + Math.random() * 500;
+                
+                firework.animate([
+                    { 
+                        transform: 'translateY(0) scale(1)',
+                        opacity: 1
+                    },
+                    { 
+                        transform: `translateY(-${startY - targetY}px) scale(1.5)`,
+                        opacity: 1
+                    }
+                ], {
+                    duration: riseDuration,
+                    easing: 'cubic-bezier(0.33, 0, 0.67, 1)',
+                    fill: 'forwards'
+                });
+                
+                // انفجار الألعاب النارية
+                setTimeout(() => {
+                    explodeFirework(firework, targetY);
+                }, riseDuration);
+            }
+        }
+        
+        // انفجار الألعاب النارية
+        function explodeFirework(firework, yPos) {
+            const rect = firework.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+            
+            firework.remove();
+            
+            // إنشاء جزيئات الانفجار
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('firework');
+                
+                const color = firework.style.background;
+                particle.style.background = color;
+                particle.style.color = color;
+                
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                
+                document.getElementById('fireworksContainer').appendChild(particle);
+                
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 50 + Math.random() * 150;
+                const size = 3 + Math.random() * 5;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                particle.animate([
+                    { 
+                        transform: 'translate(0, 0) scale(1)',
+                        opacity: 1
+                    },
+                    { 
+                        transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: 1000 + Math.random() * 500,
+                    easing: 'cubic-bezier(0.33, 0, 0.67, 1)',
+                    fill: 'forwards'
+                });
+                
+                setTimeout(() => {
+                    particle.remove();
+                }, 1500);
+            }
+        }
+        
+        // إنشاء الكونفيتي
+        function createConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const shapes = ['circle', 'square', 'triangle'];
+            const colors = ['#ff4b7d', '#6a11cb', '#2575fc', '#ffd700', '#00ff88', '#ffffff'];
+            
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.background = color;
+                
+                const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                if (shape === 'circle') {
+                    confetti.style.borderRadius = '50%';
+                } else if (shape === 'triangle') {
+                    confetti.style.width = '0';
+                    confetti.style.height = '0';
+                    confetti.style.background = 'transparent';
+                    confetti.style.borderLeft = '8px solid transparent';
+                    confetti.style.borderRight = '8px solid transparent';
+                    confetti.style.borderBottom = `15px solid ${color}`;
+                }
+                
+                const size = 5 + Math.random() * 10;
+                if (shape !== 'triangle') {
+                    confetti.style.width = `${size}px`;
+                    confetti.style.height = `${size}px`;
+                }
+                
+                const startX = Math.random() * window.innerWidth;
+                confetti.style.left = `${startX}px`;
+                confetti.style.top = `-20px`;
+                
+                container.appendChild(confetti);
+                
+                // حركة الكونفيتي
+                const animation = confetti.animate([
+                    { 
+                        transform: 'translateY(0) rotate(0deg)',
+                        opacity: 1
+                    },
+                    { 
+                        transform: `translateY(${window.innerHeight + 20}px) rotate(${360 + Math.random() * 360}deg)`,
+                        opacity: 0.7
+                    }
+                ], {
+                    duration: 2000 + Math.random() * 3000,
+                    easing: 'cubic-bezier(0.33, 0, 0.67, 1)',
+                    fill: 'forwards'
+                });
+                
+                // إزالة الكونفيتي بعد انتهاء الحركة
+                animation.onfinish = () => {
+                    confetti.remove();
+                };
+            }
+        }
+        
+        // تهيئة الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            createBackgroundParticles();
+            
+            // إضافة حدث النقر على الزر
+            document.getElementById('bombButton').addEventListener('click', function() {
+                // إخفاء الزر مع تأثير
+                this.style.animation = 'none';
+                this.animate([
+                    { transform: 'scale(1)', opacity: 1 },
+                    { transform: 'scale(1.2)', opacity: 0.8 },
+                    { transform: 'scale(0)', opacity: 0 }
+                ], {
+                    duration: 500,
+                    easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    fill: 'forwards'
+                });
+                
+                // إنشاء الشرارات
+                createSparks();
+                
+                // إظهار النتيجة بعد تأخير
+                setTimeout(() => {
+                    document.getElementById('result').style.display = 'block';
+                    
+                    // إنشاء التأثيرات
+                    createConfetti();
+                    createFireworks();
+                }, 800);
+            });
+        });
+    </script>
+</body>
+</html>
